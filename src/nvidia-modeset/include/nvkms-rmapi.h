@@ -31,6 +31,9 @@
 extern "C" {
 #endif
 
+NvU32 nvRmApiAllocModuleRoot(NvU32 *pClient);
+NvU32 nvRmApiFreeModuleRoot(NvU32 client);
+
 NvU32 nvRmApiAlloc(
     NvU32 hClient,
     NvU32 hParent,

@@ -37,13 +37,19 @@
 #include "nvtypes.h"
 #include "nvos.h"
 
+#define NVKMS_RM_OP_ALLOC_MODULE_ROOT 0x80000000U
+
 typedef struct {
-    NvU32 op; /* One of the NV0[14]_XXXX operations listed below. */
+    NvU32 op;
 
     union {
         NVOS00_PARAMETERS free;                /* NV01_FREE */
         NVOS02_PARAMETERS allocMemory64;       /* NV01_ALLOC_MEMORY */
         NVOS64_PARAMETERS alloc;               /* NV04_ALLOC */
+        struct {
+            NvHandle client;
+            NvU32 status;
+        } allocModuleRoot;                     /* NVKMS_RM_OP_ALLOC_MODULE_ROOT */
         NVOS32_PARAMETERS *pVidHeapControl;    /* NV04_VID_HEAP_CONTROL */
         NVOS33_PARAMETERS mapMemory;           /* NV04_MAP_MEMORY */
         NVOS34_PARAMETERS unmapMemory;         /* NV04_UNMAP_MEMORY */

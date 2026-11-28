@@ -134,6 +134,7 @@ void nvkms_extcon_report_hdmi(NvBool state);
 void nvkms_extcon_report_hdmi_audio(NvBool state);
 
 void   nvkms_call_rm    (void *ops);
+void   nvkms_call_rm_module_root(void *ops);
 void*  nvkms_alloc      (size_t size,
                          NvBool zero);
 void   nvkms_free       (void *ptr,

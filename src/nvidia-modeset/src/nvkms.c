@@ -6233,8 +6233,13 @@ static void FreeGlobalState(void)
     nvEvoGlobal.nvKmsPerOpen = NULL;
 
     if (nvEvoGlobal.clientHandle != 0) {
-        nvRmApiFree(nvEvoGlobal.clientHandle, nvEvoGlobal.clientHandle,
-                    nvEvoGlobal.clientHandle);
+        NvU32 status = nvRmApiFreeModuleRoot(nvEvoGlobal.clientHandle);
+
+        if (status != NVOS_STATUS_SUCCESS) {
+            nvEvoLog(EVO_LOG_ERROR,
+                     "Failed to free the module client (RM status 0x%08x)",
+                     status);
+        }
         nvEvoGlobal.clientHandle = 0;
     }
 
@@ -6265,11 +6270,7 @@ NvBool nvKmsModuleLoad(void)
 
     nvEvoLog(EVO_LOG_INFO, "Loading %s", pNV_KMS_ID);
 
-    ret = nvRmApiAlloc(NV01_NULL_OBJECT,
-                       NV01_NULL_OBJECT,
-                       NV01_NULL_OBJECT,
-                       NV01_ROOT,
-                       &nvEvoGlobal.clientHandle);
+    ret = nvRmApiAllocModuleRoot(&nvEvoGlobal.clientHandle);
 
     if (ret != NVOS_STATUS_SUCCESS) {
         nvEvoLog(EVO_LOG_ERROR, "Failed to initialize client");

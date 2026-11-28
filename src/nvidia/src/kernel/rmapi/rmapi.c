@@ -1050,7 +1050,9 @@ rmapiDelPendingClients
         pClient = *ppClient;
         pRsClient = staticCast(pClient, RsClient);
         ppClient = serverutilGetNextClientUnderLock(ppClient);
-        if ((pClient->Flags & RMAPI_CLIENT_FLAG_DELETE_PENDING) != 0)
+        /* NVKMS owns this root across GPU removal and frees it at unload. */
+        if (((pClient->Flags & RMAPI_CLIENT_FLAG_DELETE_PENDING) != 0) &&
+            ((pClient->Flags & RMAPI_CLIENT_FLAG_MODESET_MODULE_ROOT) == 0))
         {
             // Only free clients that have no devices left
             it = clientRefIter(pRsClient, NULL, classId(Device), RS_ITERATE_CHILDREN, NV_TRUE);

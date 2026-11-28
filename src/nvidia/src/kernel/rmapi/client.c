@@ -93,6 +93,16 @@ rmclientConstruct_IMPL
 
     pClient->cachedPrivilege = pSecInfo->privLevel;
 
+    if (pParams->allocFlags & RMAPI_ALLOC_FLAGS_MODESET_MODULE_ROOT)
+    {
+        NV_ASSERT_OR_RETURN(pParams->externalClassId == NV01_ROOT &&
+                            pSecInfo->privLevel == RS_PRIV_LEVEL_KERNEL &&
+                            pSecInfo->paramLocation == PARAM_LOCATION_KERNEL,
+                            NV_ERR_INVALID_ARGUMENT);
+        /* RM API and new-client locks still protect this unpublished root. */
+        pClient->Flags |= RMAPI_CLIENT_FLAG_MODESET_MODULE_ROOT;
+    }
+
     // TODO: Revisit in M2, see GPUSWSEC-1176
     if (RMCFG_FEATURE_PLATFORM_GSP && IS_VGPU_GSP_PLUGIN_OFFLOAD_ENABLED(pGpu))
     {

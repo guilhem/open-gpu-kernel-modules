@@ -908,6 +908,7 @@ static void nvkms_probe(const nv_gpu_info_t *gpu_info)
  *************************************************************************/
 
 static nvidia_modeset_rm_ops_t __rm_ops = { 0 };
+static nvidia_modeset_stack_ptr nvkms_module_root_stack;
 static nvidia_modeset_callbacks_t nvkms_rm_callbacks = {
     .suspend = nvkms_suspend,
     .resume  = nvkms_resume,
@@ -920,20 +921,27 @@ static int nvkms_alloc_rm(void)
     NV_STATUS nvstatus;
     int ret;
 
-    __rm_ops.version_string = NV_VERSION_STRING;
+    __rm_ops.version_string = NVKMS_RM_ABI_VERSION;
 
     nvstatus = nvidia_get_rm_ops(&__rm_ops);
 
     if (nvstatus != NV_OK) {
         printk(KERN_ERR NVKMS_LOG_PREFIX "Version mismatch: "
                "nvidia.ko(%s) nvidia-modeset.ko(%s)\n",
-               __rm_ops.version_string, NV_VERSION_STRING);
+               __rm_ops.version_string, NVKMS_RM_ABI_VERSION);
         return -EINVAL;
+    }
+
+    /* Freeing the retained module root must not need a stack allocation. */
+    ret = __rm_ops.alloc_stack(&nvkms_module_root_stack);
+    if (ret != 0) {
+        return ret;
     }
 
     ret = __rm_ops.set_callbacks(&nvkms_rm_callbacks);
     if (ret < 0) {
         printk(KERN_ERR NVKMS_LOG_PREFIX "Failed to register callbacks\n");
+        __rm_ops.free_stack(nvkms_module_root_stack);
         return ret;
     }
 
@@ -943,6 +951,13 @@ static int nvkms_alloc_rm(void)
 static void nvkms_free_rm(void)
 {
     __rm_ops.set_callbacks(NULL);
+    __rm_ops.free_stack(nvkms_module_root_stack);
+}
+
+void nvkms_call_rm_module_root(void *ops)
+{
+    /* Module load and unload serialize use of this stack with nvkms_lock. */
+    __rm_ops.op(nvkms_module_root_stack, ops);
 }
 
 void nvkms_call_rm(void *ops)

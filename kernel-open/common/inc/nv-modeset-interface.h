@@ -123,6 +123,8 @@ typedef struct {
 
 } nvidia_modeset_rm_ops_t;
 
+#define NVKMS_RM_ABI_VERSION NV_VERSION_STRING "-module-root-1"
+
 NV_STATUS nvidia_get_rm_ops(nvidia_modeset_rm_ops_t *rm_ops);
 
 #endif /* _NV_MODESET_INTERFACE_H_ */

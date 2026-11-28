@@ -27,6 +27,36 @@
 #include "nvkms-rmapi.h"
 #include "nv_assert.h"
 
+NvU32 nvRmApiAllocModuleRoot(NvU32 *pClient)
+{
+    nvidia_kernel_rmapi_ops_t ops = {0};
+
+    ops.op = NVKMS_RM_OP_ALLOC_MODULE_ROOT;
+    ops.params.allocModuleRoot.status = NV_ERR_NO_MEMORY;
+
+    nvkms_call_rm_module_root(&ops);
+
+    if (ops.params.allocModuleRoot.status == NV_OK) {
+        *pClient = ops.params.allocModuleRoot.client;
+    }
+
+    return ops.params.allocModuleRoot.status;
+}
+
+NvU32 nvRmApiFreeModuleRoot(NvU32 client)
+{
+    nvidia_kernel_rmapi_ops_t ops = {0};
+
+    ops.op = NV01_FREE;
+    ops.params.free.hRoot = client;
+    ops.params.free.hObjectParent = client;
+    ops.params.free.hObjectOld = client;
+
+    nvkms_call_rm_module_root(&ops);
+
+    return ops.params.free.status;
+}
+
 NvU32 nvRmApiAlloc(
     NvU32 hClient,
     NvU32 hParent,

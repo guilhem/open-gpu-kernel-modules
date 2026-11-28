@@ -146,7 +146,7 @@ static NvU32 nvidia_modeset_enumerate_gpus(nv_gpu_info_t *gpu_info)
 NV_STATUS nvidia_get_rm_ops(nvidia_modeset_rm_ops_t *rm_ops)
 {
     const nvidia_modeset_rm_ops_t local_rm_ops = {
-        .version_string = NV_VERSION_STRING,
+        .version_string = NVKMS_RM_ABI_VERSION,
         .system_info    = {
             .allow_write_combining = NV_FALSE,
         },
@@ -159,9 +159,9 @@ NV_STATUS nvidia_get_rm_ops(nvidia_modeset_rm_ops_t *rm_ops)
         .set_callbacks  = nvidia_modeset_set_callbacks,
     };
 
-    if (strcmp(rm_ops->version_string, NV_VERSION_STRING) != 0)
+    if (strcmp(rm_ops->version_string, NVKMS_RM_ABI_VERSION) != 0)
     {
-        rm_ops->version_string = NV_VERSION_STRING;
+        rm_ops->version_string = NVKMS_RM_ABI_VERSION;
         return NV_ERR_GENERIC;
     }
 

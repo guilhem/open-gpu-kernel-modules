@@ -4710,6 +4710,11 @@ void  NV_API_CALL  rm_kernel_rmapi_op(nvidia_stack_t *sp, void *ops_cmd)
             Nv04AllocWithAccessKernel(&ops->params.alloc);
             break;
 
+        case NVKMS_RM_OP_ALLOC_MODULE_ROOT:
+            ops->params.allocModuleRoot.status =
+                Nv04AllocModesetRootKernel(&ops->params.allocModuleRoot.client);
+            break;
+
         case NV04_VID_HEAP_CONTROL:
             Nv04VidHeapControlKernel(ops->params.pVidHeapControl);
             break;
